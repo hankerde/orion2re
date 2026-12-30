@@ -5,14 +5,22 @@ This is a fork of [orion2re/orion2re](https://github.com/orion2re/orion2re), an 
 It is an unofficial fork and is not supported by the orion2re project. Please do not report problems with this version there.
 
 ## The feature
-
-In the original game, a race without the Creative trait picks one application per research field. The other applications of that field can no longer be researched. With this fork:
+<table>
+  <tr>
+    <td>
+      <img align="left" width="380" height="383" alt="research_tree_261230" src="https://github.com/user-attachments/assets/22eb68a7-5c38-4d2f-a111-d4f7406c08c8" />
+    </td>
+    <td>
+      In the original game, a race without the Creative trait picks one application per research field. The other applications of that field can no longer be researched. With this fork:
 
 - Completed fields with missing applications appear at the top of the research lists, marked with `*`. Click a category title such as **Physics** to open its list.
 - Clicking a missing application asks: *Go back and research X for N RP?*
 - The cost is the original cost of that field. Only the chosen application is granted, and your normal research progress stays where it is.
 - Races with Creative or Uncreative are not affected. AI players do not use the feature.
 - With the `treeless` mod, the lists show only the completed fields. Future research stays hidden.
+    </td>
+  </tr>
+</table>
 
 ## Install (Windows 64-bit)
 
