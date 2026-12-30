@@ -8642,6 +8642,22 @@
       },
     },
 
+    backtrack_research: {
+      title: "Backtrack research",
+      description: "Allows players without Creative or Uncreative to research skipped applications of completed fields.",
+      remarks: "False preserves classic behavior.",
+      examples: ["research backtrack_research = true;"],
+      // Not saved with games, so it also applies to existing savegames.
+      group: "interface",
+      namespace: "research",
+      type: "bool",
+      default: false,
+      bind_root: {
+        header: "game/colcalc.h",
+        symbol: "COLCALC::backtrack_research",
+      },
+    },
+
     force_event_type: {
       title: "Force event type",
       description: "Restricts event generation to the selected event for testing.",

@@ -2585,8 +2585,31 @@ namespace COLCALC {
         star.surrender_to[old_owner] = -1;
     }
 
+    bool last_completion_was_backtrack[8] = {};
+
+    bool Is_Backtrack_Field(const s_player* player, int field_id) {
+        return field_id > TECH_FIELD_STARTING_TECH && field_id < TECH_FIELD_BIOLOGY && player->tech_fields[field_id] == 3;
+    }
+
     void __cdecl Give_Player_Field(s_player* player, int field_id, char get_all_flag) {
         if (player == nullptr || field_id < 0 || field_id >= TECH_FIELD_COUNT) return;
+        const bool backtrack = Is_Backtrack_Field(player, field_id);
+        const int player_number = static_cast<int>(player - MOX::player);
+        if (player_number >= 0 && player_number < 8) last_completion_was_backtrack[player_number] = backtrack;
+        if (backtrack) {
+            // Grant only the chosen application; the field progression must not move.
+            const uint8_t app_id = static_cast<uint8_t>(player->current_research_application);
+            if (player->tech_applications[app_id] == TECH_RESEARCH_STATUS_AVAILABLE) {
+                const auto previous_breakthrough = player->research_breakthrough;
+                player->research_breakthrough = 1; // keep the selection for the announcement
+                Player_Gets_Tech_App(player, app_id);
+                player->research_breakthrough = previous_breakthrough;
+                if (DESIGN::rebuild_ship_designs_after_field[field_id]) {
+                    INITSHIP::Init_Ship_Designs(static_cast<short>(player_number));
+                }
+            }
+            return;
+        }
         if (field_id < 75 /* HYPER_ADVANCED_THRESHOLD */) {
             Advance_Player_Field(player, field_id, false);
 

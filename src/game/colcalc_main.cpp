@@ -593,6 +593,12 @@ namespace COLCALC {
 
         const int16_t research_field = plr->current_research_field;
         if (static_cast<uint8_t>(plr->current_research_application) == static_cast<uint16_t>(tech_app_id) &&
+            Is_Backtrack_Field(plr, research_field) && plr->research_breakthrough == 0) {
+            plr->current_research_field = 0;
+            Resolve_Research_Completion(plr, keep_research_on_finds != 0, 0);
+            return;
+        }
+        if (static_cast<uint8_t>(plr->current_research_application) == static_cast<uint16_t>(tech_app_id) &&
             research_field >= 0 && research_field < TECH_FIELD_COUNT &&
             plr->tech_fields[research_field] == 2) {
             bool advance_field = true;

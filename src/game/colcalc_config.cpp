@@ -239,6 +239,7 @@ namespace COLCALC {
     uint8_t feudal_affects_freighters = 0;
     uint8_t keep_research_on_breakthrough = 0;
     uint8_t keep_research_on_finds = 0;
+    uint8_t backtrack_research = 0;
     uint8_t fixed_research_cost = 0;
     uint16_t hyper_advanced_cost_increment = 10000;
     uint8_t scout_lab_research_bonus[SHIP_SIZE_COUNT] = {

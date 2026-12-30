@@ -410,6 +410,11 @@ namespace SCIENCE {
             const int16_t* field_tech_ids = TECHDATA::technology_fields[research_field].tech;
             for (uint16_t tech_slot = 0; tech_slot < 4; ++tech_slot) {
                 const int16_t tech_id = field_tech_ids[tech_slot];
+                // After backtracking, announce only the chosen application.
+                if (player_idx >= 0 && player_idx < 8 && COLCALC::last_completion_was_backtrack[player_idx] &&
+                    tech_id != static_cast<uint8_t>(MOX::cur_plyr_ptr->current_research_application)) {
+                    continue;
+                }
                 if (tech_id > TECH_APP_NO_TECH && MOX::cur_plyr_ptr->tech_applications[tech_id] == TECH_RESEARCH_STATUS_RESEARCHED) {
                     researched_tech_ids[researched_tech_count++] = tech_id;
                 }

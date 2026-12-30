@@ -208,6 +208,12 @@ namespace COLCALC {
     extern uint8_t feudal_affects_freighters;
     extern uint8_t keep_research_on_breakthrough;
     extern uint8_t keep_research_on_finds;
+    extern uint8_t backtrack_research;
+    /** Set per player when the last completed research was a backtracked application. */
+    extern bool last_completion_was_backtrack[8];
+
+    /** True when the field is already completed and therefore researched by backtracking. */
+    bool Is_Backtrack_Field(const s_player* player, int field_id);
     extern uint8_t fixed_research_cost;
     extern uint16_t hyper_advanced_cost_increment;
     extern uint8_t scout_lab_research_bonus[SHIP_SIZE_COUNT];

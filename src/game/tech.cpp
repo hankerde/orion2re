@@ -1,6 +1,26 @@
 #include "pch.h"
 
 namespace {
+    constexpr int16_t BACKTRACK_COMMITTED = 0x7FFF;
+
+    bool Can_Backtrack(const s_player* player) {
+        return COLCALC::backtrack_research != 0 && player->traits[TRAIT_CREATIVE] == 0 &&
+            player->traits[TRAIT_UNCREATIVE] == 0;
+    }
+
+    bool Group_Has_Skipped_Applications(int group_idx) {
+        int field_id = MOX::first_field_in_group[group_idx];
+        while (field_id != 0) {
+            if (COLCALC::Is_Backtrack_Field(MOX::cur_plyr_ptr, field_id)) {
+                for (const int16_t tech_id : TECHDATA::technology_fields[field_id].tech) {
+                    if (tech_id > 0 && MOX::cur_plyr_ptr->tech_applications[tech_id] == TECH_RESEARCH_STATUS_AVAILABLE) return true;
+                }
+            }
+            field_id = TECHDATA::technology_fields[field_id].next_field_id;
+        }
+        return false;
+    }
+
     /** Draws one application name inside the grouped technology list popup. */
     void __cdecl Draw_Tech_List_App(int16_t x, int16_t y, uint8_t tech_app_id) {
         char buffer[80];
@@ -251,7 +271,7 @@ namespace TECH {
         }
 
         first_btn_field = fields::Get_Field_Counter();
-        if (allow_future_technology_browsing) {
+        if (allow_future_technology_browsing || Can_Backtrack(MOX::cur_plyr_ptr)) {
             Setup_Entry_Buttons(entries, entry_buttons);
         }
 
@@ -397,6 +417,10 @@ namespace TECH {
                     } else if (input_val <= last_btn_field) {
                         int16_t btn_idx = input_val - first_btn_field;
                         s_list_item_research* clicked_entry = &entries[btn_idx];
+                        // With a hidden tech tree the list only holds skipped applications.
+                        if (!allow_future_technology_browsing && !Group_Has_Skipped_Applications(clicked_entry->id)) {
+                            continue;
+                        }
                         animate::Set_Animation_Frame(clicked_entry->button_image, 1);
                         animate::Draw(
                             tech_button_pos[btn_idx * 2] + g_scrn_x,
@@ -404,7 +428,13 @@ namespace TECH {
                             clicked_entry->button_image);
                         video::Copy_Off_To_Back();
                         clicked_entry->button_value = 0;
-                        _Tech_List(clicked_entry, changing_tech);
+                        if (_Tech_List(clicked_entry, changing_tech) == BACKTRACK_COMMITTED) {
+                            allocate::Pop_Block(MOX::screen_seg);
+                            MOX2::Put_Auto_Function(&auto_func);
+                            fields::Clear_Fields();
+                            fields::Deactivate_Help_List();
+                            return;
+                        }
                         redraw = true;
                         break;
                     }
@@ -902,6 +932,29 @@ namespace TECH {
                 }
 
                 if (input > 0) {
+                    if (input >= start_field && input <= list_bottom_field) {
+                        LIST::Set_Selected_List_Entry(&g_tech_list_header, input);
+                        s_list_item* picked = LIST::Get_Selected_List_Entry(&g_tech_list_header);
+                        if (picked != nullptr && Can_Backtrack(MOX::cur_plyr_ptr) &&
+                            COLCALC::Is_Backtrack_Field(MOX::cur_plyr_ptr, picked->group_id)) {
+                            const uint8_t app_id = picked->tech_app_ids[picked->current_app_index];
+                            char question[160];
+                            snprintf(question, sizeof(question), "Go back and research %s for %i RP?",
+                                Technology_Applications_Name(app_id, MOX::PLAYER_NUM),
+                                static_cast<int>(COLCALC::Player_Research_Cost(MOX::cur_plyr_ptr, picked->group_id)));
+                            if (GENDRAW::Confirmation_Box(question) != 0) {
+                                MOX::cur_plyr_ptr->current_research_field = static_cast<int8_t>(picked->group_id);
+                                MOX::cur_plyr_ptr->current_research_application = static_cast<int8_t>(app_id);
+                                MOX2::Put_Auto_Function(auto_funcs);
+                                FIELDSAV::Restore_Field_Stats(&tech_field_save);
+                                allocate::Pop_Block(MOX::screen_seg);
+                                fields::Deactivate_Help_List();
+                                return BACKTRACK_COMMITTED;
+                            }
+                            break;
+                        }
+                        continue;
+                    }
                     if (input == button_2_id) {
                         if (LIST::Next_List_Page(&g_tech_list_header) != 0) {
                             break;
@@ -1043,7 +1096,31 @@ namespace TECH {
                 status = 3;
             }
 
-            if (status != 3) {
+            // Completed fields stay listed while they still hold skipped applications.
+            const bool backtrack = Can_Backtrack(MOX::cur_plyr_ptr) &&
+                COLCALC::Is_Backtrack_Field(MOX::cur_plyr_ptr, field_id);
+
+            if (backtrack) {
+                const bool is_current = MOX::cur_plyr_ptr->current_research_field == field_id;
+                uint8_t app_count = 0;
+                for (int i = 0; i < 4; ++i) {
+                    const int16_t tech_id = TECHDATA::technology_fields[field_id].tech[i];
+                    if (tech_id > 0 && MOX::cur_plyr_ptr->tech_applications[tech_id] == TECH_RESEARCH_STATUS_AVAILABLE) {
+                        const bool chosen = is_current &&
+                            static_cast<uint8_t>(MOX::cur_plyr_ptr->current_research_application) == tech_id;
+                        item->tech_app_ids[app_count] = static_cast<uint8_t>(tech_id);
+                        item->tech_app_status[app_count] = chosen ? 4 : 2;
+                        app_count++;
+                    }
+                }
+                if (app_count != 0) {
+                    strlcat(item->group_name, " *", sizeof(item->group_name));
+                    item->app_count = app_count;
+                    item->group_color_index = is_current ? 4 : 2;
+                    num_items++;
+                    item++;
+                }
+            } else if (status != 3 && allow_future_technology_browsing) {
                 if (status == 0) {
                     for (int i = 0; i < 4; ++i) {
                         int16_t tech_id = TECHDATA::technology_fields[field_id].tech[i];

@@ -14,6 +14,9 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <fcntl.h>
+#include <io.h>
+#include <sys/stat.h>
 #endif
 
 namespace file_io {
@@ -56,6 +59,16 @@ namespace file_io {
     inline FILE* Open(const char* path, const char* mode) {
 #if defined(_WIN32)
         const std::string text = mode;
+#if defined(__MINGW32__)
+        // msvcrt.dll rejects the C11 'x' (exclusive create) flag.
+        if (text == "wbx") {
+            const int fd = _wopen(Path(path).c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE);
+            if (fd < 0) return nullptr;
+            FILE* file = _wfdopen(fd, L"wb");
+            if (file == nullptr) _close(fd);
+            return file;
+        }
+#endif
         return _wfopen(Path(path).c_str(), std::wstring(text.begin(), text.end()).c_str());
 #else
         return std::fopen(path, mode);
