@@ -8658,6 +8658,22 @@
       },
     },
 
+    backtrack_cost_scaling: {
+      title: "Backtrack cost scaling",
+      description: "Multiplies the cost of backtracked research by one plus the number of applications already owned in that field.",
+      remarks: "False uses the original field cost. Has no effect without backtrack_research.",
+      examples: ["research backtrack_cost_scaling = true;"],
+      // Not saved with games, so it also applies to existing savegames.
+      group: "interface",
+      namespace: "research",
+      type: "bool",
+      default: false,
+      bind_root: {
+        header: "game/colcalc.h",
+        symbol: "COLCALC::backtrack_cost_scaling",
+      },
+    },
+
     force_event_type: {
       title: "Force event type",
       description: "Restricts event generation to the selected event for testing.",

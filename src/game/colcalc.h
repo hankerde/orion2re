@@ -209,6 +209,7 @@ namespace COLCALC {
     extern uint8_t keep_research_on_breakthrough;
     extern uint8_t keep_research_on_finds;
     extern uint8_t backtrack_research;
+    extern uint8_t backtrack_cost_scaling;
     /** Set per player when the last completed research was a backtracked application. */
     extern bool last_completion_was_backtrack[8];
 

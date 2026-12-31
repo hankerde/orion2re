@@ -554,6 +554,15 @@ namespace COLCALC {
 
                 total_cost += modifier * hyper_advanced_cost_increment;
             }
+
+            // Backtracked applications: 2x for one owned application of the field, 3x for two, and so on.
+            if (backtrack_cost_scaling != 0 && Is_Backtrack_Field(plr, tech_field)) {
+                uint32_t owned = 0;
+                for (const int16_t tech_id : TECHDATA::technology_fields[tech_field].tech) {
+                    if (tech_id > 0 && plr->tech_applications[tech_id] == TECH_RESEARCH_STATUS_RESEARCHED) owned++;
+                }
+                total_cost *= owned < 1 ? 2 : owned + 1;
+            }
         }
 
         return static_cast<int>(total_cost);
