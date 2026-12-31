@@ -46,8 +46,8 @@ Set it to `false` to turn the feature off. If you build from source yourself, th
 ## Limitations
 
 - **Single player only.** The setting is not saved with the game and not synchronized between players.
-- Tested by hand on Windows 11 with an existing savegame and with the `treeless` mod.
-- Not tested: unit tests, multiplayer, the `randtech` mod, and getting an application by trade or spying while you are researching it.
+- Tested by hand on Windows 11 with an existing savegame, new game and with the `treeless` as well as `randtech` mod.
+- Not tested: unit tests, multiplayer and getting an application by trade or spying while you are researching it.
 
 ## Other changes
 
