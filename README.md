@@ -15,7 +15,7 @@ It is an unofficial fork and is not supported by the orion2re project. Please do
 
 - Completed fields with missing applications appear at the top of the research lists, marked with `*`. Click a category title such as **Physics** to open its list.
 - Clicking a missing application asks: *Go back and research X for N RP?*
-- The cost is the original cost of that field. Only the chosen application is granted, and your normal research progress stays where it is.
+- By default the cost is the original cost of that field. Optional cost scaling makes it more expensive (see Settings). Only the chosen application is granted, and your normal research progress stays where it is.
 - Races with Creative or Uncreative are not affected. AI players do not use the feature.
 - With the `treeless` mod, the lists show only the completed fields. Future research stays hidden.
     </td>
@@ -35,18 +35,22 @@ Windows may warn you about an unsigned program.
 
 ## Settings
 
-The release package enables the feature in `data/orion2re.cfg`:
+The release package contains these lines in `data/orion2re.cfg`:
 
 ```
 research backtrack_research = true;
+research backtrack_cost_scaling = false;
 ```
 
-Set it to `false` to turn the feature off. If you build from source yourself, the default is `false`. The setting also applies to existing savegames.
+- `backtrack_research` turns the feature on or off.
+- `backtrack_cost_scaling` (idea by Reddit user reactormonk) multiplies the cost per research field. With one application of the field already owned, the next one costs 2x the original RP, with two owned it costs 3x, and so on. Each field counts separately. Applications gained by trade, spying or conquest also raise the factor.
+
+If you build from source yourself, both default to `false`. Both settings also apply to existing savegames.
 
 ## Limitations
 
-- **Single player only.** The setting is not saved with the game and not synchronized between players.
-- Tested by hand on Windows 11 with an existing savegame, new game and with the `treeless` as well as `randtech` mod.
+- **Single player only.** The settings are not saved with the game and not synchronized between players.
+- Tested by hand on Windows 11 with an existing savegame, new game and with the `treeless` as well as `randtech` mod. Cost scaling was tested with the factors 2x and 3x in an existing savegame.
 - Not tested: unit tests, multiplayer and getting an application by trade or spying while you are researching it.
 
 ## Other changes
